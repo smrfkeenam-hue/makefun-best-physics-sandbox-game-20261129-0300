@@ -317,7 +317,13 @@ function resolveContact(world, a, b, contact) {
   const kN = a.invMass + b.invMass + a.invInertia * rnA * rnA + b.invInertia * rnB * rnB;
   if (kN === 0) return;
   // Restitution only for real impacts; resting contacts do not bounce.
-  const restitution = velAlongNormal < -60 ? Math.min(a.restitution, b.restitution) : 0;
+  // A bounce pad is the one exception: it springs anything back at its
+  // own near-perfect restitution, so a pad always bounces what lands on
+  // it. Every other pair keeps the v1 rule (the softer of the two).
+  const padBounce = a.material === 'bounce' || b.material === 'bounce';
+  const restitution = velAlongNormal < -60
+    ? (padBounce ? Math.max(a.restitution, b.restitution) : Math.min(a.restitution, b.restitution))
+    : 0;
   let jn = 0;
   if (velAlongNormal < 0) {
     jn = -(1 + restitution) * velAlongNormal / kN;

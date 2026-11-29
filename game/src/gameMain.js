@@ -76,7 +76,7 @@ canvas.addEventListener('pointerdown', (event) => {
     }
     return;
   }
-  if (tool === 'plank' || tool === 'stone' || tool === 'wind') {
+  if (tool === 'plank' || tool === 'stone' || tool === 'bounce' || tool === 'wind') {
     toolState.dragStart = p;
     toolState.dragCurrent = p;
     return;
@@ -118,7 +118,7 @@ window.addEventListener('pointerup', (event) => {
   toolState.mouse.down = false;
   if (toolState.dragStart) {
     const tool = toolState.tool;
-    if (tool === 'plank' || tool === 'stone') {
+    if (tool === 'plank' || tool === 'stone' || tool === 'bounce') {
       const placed = spawnDraggedPiece(world, tool, toolState.dragStart.x, toolState.dragStart.y, p.x, p.y);
       if (placed) {
         tracker.piecesPlaced++;
@@ -338,6 +338,19 @@ function drawBody(body) {
         ctx.fill();
       }
     }
+    if (body.material === 'bounce') {
+      // Bright chevrons, so a bounce pad reads as a trampoline at a glance.
+      ctx.strokeStyle = 'rgba(255,255,255,0.85)';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      for (let i = -1; i <= 1; i++) {
+        const cx = i * body.w * 0.28;
+        ctx.moveTo(cx - 12, 2);
+        ctx.lineTo(cx, -5);
+        ctx.lineTo(cx + 12, 2);
+      }
+      ctx.stroke();
+    }
     // The cart sled: two wheels drawn at its bottom corners, flush with
     // the body's bottom edge so they read as the wheels it rides on.
     if (body.label === 'cart') {
@@ -478,7 +491,7 @@ function frame(time) {
     snappedThisStep = [];
     stepPhysics(world, step, jointSolver);
     // Impacts become dust, chips and sound, strongest first.
-    const impacts = world.impacts.slice().sort((a, b) => b.strength - a.strength).slice(0, 8);
+    const impacts = world.impacts.slice().sort((a, b) => b.strength - a.strength).slice(0, 12);
     for (const impact of impacts) {
       spawnImpactBurst(field, impact.x, impact.y, impact.strength);
       playImpact(board, impact.strength);

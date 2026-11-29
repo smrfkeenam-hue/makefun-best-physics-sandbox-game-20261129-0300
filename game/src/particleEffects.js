@@ -14,16 +14,16 @@ export function createParticleField() {
 }
 
 function addParticle(field, p) {
-  if (field.particles.length > 420) field.particles.shift();
+  if (field.particles.length > 520) field.particles.shift();
   field.particles.push(p);
 }
 
 /** A burst of dust and chips at a collision point. */
 export function spawnImpactBurst(field, x, y, strength) {
-  const n = Math.min(3 + Math.floor(strength / 90), 16);
+  const n = Math.min(4 + Math.floor(strength / 70), 22);
   for (let i = 0; i < n; i++) {
     const a = Math.random() * Math.PI * 2;
-    const speed = 40 + Math.random() * Math.min(strength * 0.45, 320);
+    const speed = 40 + Math.random() * Math.min(strength * 0.45, 340);
     addParticle(field, {
       kind: Math.random() < 0.5 ? 'dust' : 'chip',
       x, y,
@@ -31,12 +31,12 @@ export function spawnImpactBurst(field, x, y, strength) {
       vy: Math.sin(a) * speed - 60,
       life: 0.5 + Math.random() * 0.5,
       age: 0,
-      size: 2 + Math.random() * 4,
+      size: 2.5 + Math.random() * 4.5,
       rot: Math.random() * Math.PI,
       spin: (Math.random() - 0.5) * 12,
     });
   }
-  if (strength > 420) addShake(field, Math.min(14, strength / 60));
+  if (strength > 380) addShake(field, Math.min(16, strength / 55));
 }
 
 /** A soft puff of dust, e.g. when a body first lands. */
@@ -91,7 +91,7 @@ export function updateParticles(field, dt) {
 /** Remember a fast ball's position so its trail can be drawn. */
 export function recordTrail(field, x, y, r) {
   field.trails.push({ x, y, r, age: 0 });
-  if (field.trails.length > 90) field.trails.shift();
+  if (field.trails.length > 120) field.trails.shift();
 }
 
 /** Draw every particle, flash and trail onto the canvas context. */

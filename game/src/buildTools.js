@@ -12,6 +12,7 @@ export const TOOL_LIST = [
   { id: 'ball', name: 'Steel Ball', key: '2', hint: 'Click to drop a ball' },
   { id: 'wheel', name: 'Wheel', key: '3', hint: 'Click to drop a wheel' },
   { id: 'stone', name: 'Stone Block', key: '4', hint: 'Drag to place a block' },
+  { id: 'bounce', name: 'Bounce Pad', key: '9', hint: 'Drag to place a bouncy pad' },
   { id: 'rope', name: 'Rope', key: '5', hint: 'Click two bodies to tie them' },
   { id: 'blast', name: 'Blast', key: 'B', hint: 'Click to blow things apart' },
   { id: 'wind', name: 'Wind', key: 'W', hint: 'Drag to blow a gust' },
@@ -72,6 +73,18 @@ export function spawnDraggedPiece(world, toolId, x1, y1, x2, y2) {
       restitution: m.restitution, friction: m.friction, color: m.fill,
     }));
   }
+  if (toolId === 'bounce') {
+    // A bounce pad is a fixed trampoline: a static, near-perfectly
+    // elastic slab the player drags to size. Anything landing on it
+    // springs back up at ~95% of its impact speed.
+    const m = materialProps('bounce');
+    const w = Math.min(Math.max(len, 40), 260);
+    return addBody(world, createBody('rect', cx, cy, {
+      w, h: 16, angle, material: 'bounce', density: 0,
+      restitution: m.restitution, friction: m.friction, color: m.fill,
+      isStatic: true,
+    }));
+  }
   return null;
 }
 
@@ -84,6 +97,7 @@ export function dragPreview(toolId, x1, y1, x2, y2) {
     const w = Math.min(Math.max(len, 40), 220);
     return { shape: 'rect', w, h: Math.min(w * 0.7, 90) };
   }
+  if (toolId === 'bounce') return { shape: 'rect', w: Math.min(Math.max(len, 40), 260), h: 16 };
   return null;
 }
 

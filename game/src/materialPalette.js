@@ -53,6 +53,16 @@ export const MATERIALS = {
     grain: '#b9bec4',
     text: 'Stone',
   },
+  bounce: {
+    name: 'Bounce Pad',
+    density: 0,
+    restitution: 0.95,
+    friction: 0.1,
+    fill: '#e5488f',
+    edge: '#8f2058',
+    grain: '#ff8fc0',
+    text: 'Bounce',
+  },
 };
 
 /** The material lookup the engine uses when a body is made. */
@@ -66,5 +76,6 @@ export const BUILD_PIECES = [
   { id: 'ball', material: 'steel', shape: 'circle', key: '2', hint: 'Click to drop a steel ball' },
   { id: 'wheel', material: 'rubber', shape: 'circle', key: '3', hint: 'Click to drop a bouncy wheel' },
   { id: 'stone', material: 'stone', shape: 'rect', key: '4', hint: 'Drag to place a heavy block' },
+  { id: 'bounce', material: 'bounce', shape: 'rect', key: '9', hint: 'Drag to place a bouncy pad' },
   { id: 'rope', material: 'rope', shape: 'rope', key: '5', hint: 'Click two bodies to tie them' },
 ];

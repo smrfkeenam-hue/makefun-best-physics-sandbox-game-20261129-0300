@@ -70,10 +70,48 @@ function buildBridgeScene(world, tracker) {
   // enough speed to climb the bridge's slight crown and reach the basket.
   const rolling = ball(world, 570, 556, 16, 'steel');
   rolling.vx = 220;
+  // A second steel ball right behind it, so two balls are in motion.
+  // It starts on the left cliff, well behind the gold ball, and reaches
+  // the bridge only after the first ball has rolled on to planks 3-4 —
+  // the load never doubles up on one plank, which is what snapped the
+  // ropes when both balls crossed plank 2 together.
+  const trailing = ball(world, 380, 540, 16, 'steel');
+  trailing.vx = 170;
+  // A leaning plank tower on the left cliff, built by the player and
+  // starting to topple: alternating rows tilted a little, so at the
+  // frozen moment it reads mid-collapse, with a gold jewel on top.
+  const towerX = 150;
+  for (let row = 0; row < 4; row++) {
+    const y = 560 - row * 34;
+    const count = row % 2 === 0 ? 3 : 2;
+    const tilt = (row % 2 === 0 ? 1 : -1) * 0.07;
+    for (let i = 0; i < count; i++) {
+      const x = towerX + (i - (count - 1) / 2) * 78;
+      plank(world, x, y, 76, tilt);
+    }
+  }
+  ball(world, towerX, 560 - 4 * 34 - 14, 15, 'gold');
+  // A steel wrecking ball swinging over the canyon on a short rope,
+  // anchored high above the bridge: its lowest point is y 370, well
+  // above the bridge at y 572, so it can never land on the bridge.
+  // At the frozen moment it is mid-swing across the open sky.
+  const swinging = ball(world, 430, 300, 26, 'steel');
+  swinging.vx = 200;
+  world.joints.push(createRopeJoint(null, { x: 640, y: 40 }, swinging, { x: 0, y: 0 }, { restLength: 330 }));
+  // A crate pyramid on the right cliff, next to the basket: stone below,
+  // wood on top, a gold ball crowning it.
+  stoneBlock(world, 1170, 570, 60, 40);
+  stoneBlock(world, 1232, 570, 60, 40);
+  const pyramidTop = addBody(world, createBody('rect', 1201, 528, {
+    w: 60, h: 40, angle: 0, material: 'wood', density: 1,
+    restitution: 0.15, friction: 0.7, color: '#c98f4e',
+  }));
+  pyramidTop.label = 'pyramid-top';
+  ball(world, 1201, 493, 14, 'gold');
   // The basket on the right cliff.
   tracker.basket = { x: 1050, y: 560, w: 110, h: 60 };
   tracker.activeId = 'bridge';
-  return { planks, gold, rolling };
+  return { planks, gold, rolling, trailing, swinging };
 }
 
 /** A tall plank tower with a golden jewel on top, on a stone base. */
@@ -126,12 +164,43 @@ function buildCartScene(world, tracker) {
   }));
   sled.label = 'cart';
   sled.vx = 200;
-  // A landing pad close enough for the sled to reach in flight, and a
-  // gold ball waiting at the end for it to bump into.
-  plank(world, 720, 780, 180, 0);
+  // Cargo aboard the sled: two stone crates with a plank lashed across
+  // them, placed a few pixels above the deck so they settle onto it in
+  // the first frames and ride it down the ramp and into the air.
+  const crateA = stoneBlock(world, 289, 397, 40, 36);
+  crateA.angle = 0.5;
+  const crateB = stoneBlock(world, 338, 424, 40, 36);
+  crateB.angle = 0.5;
+  const lash = addBody(world, createBody('rect', 301, 388, {
+    w: 96, h: 14, angle: 0.5, material: 'wood', density: 1,
+    restitution: 0.15, friction: 0.7, color: '#c98f4e',
+  }));
+  lash.label = 'lash';
+  // A steel ball rolling down the ramp right behind the sled.
+  const chaser = ball(world, 300, 480, 16, 'steel');
+  chaser.vx = 150;
+  // The landing pad is a BOUNCE PAD now: the sled lands on it and
+  // springs back up at ~95% of its impact speed, mid-bounce at the
+  // frozen moment. Magenta, with chevrons, so it reads as a trampoline.
+  const pad = addBody(world, createBody('rect', 720, 772, {
+    w: 200, h: 16, angle: 0, material: 'bounce', density: 0,
+    restitution: 0.95, friction: 0.1, color: '#e5488f', isStatic: true,
+  }));
+  pad.label = 'bounce-pad';
+  // A crate stack past the pad for the bouncing sled to smash into,
+  // with a gold ball waiting on top.
+  stoneBlock(world, 880, 760, 60, 40);
+  stoneBlock(world, 942, 760, 60, 40);
+  const stackTop = addBody(world, createBody('rect', 911, 718, {
+    w: 60, h: 40, angle: 0, material: 'wood', density: 1,
+    restitution: 0.15, friction: 0.7, color: '#c98f4e',
+  }));
+  stackTop.label = 'stack-top';
+  ball(world, 911, 683, 14, 'gold');
+  // A gold ball waiting at the end for the sled to bump into.
   ball(world, 820, 730, 18, 'gold');
   tracker.activeId = 'freebuild';
-  return { sled, ramp };
+  return { sled, ramp, pad, chaser };
 }
 
 /** A crate pyramid about to be smashed by a swinging wrecking ball.
