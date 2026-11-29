@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TUMBLEWORKS — Gravity Workshop</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header id="topbar">
+  <div id="brand">
+    <h1>TUMBLEWORKS</h1>
+    <p>Gravity Workshop — build it, then break it</p>
+  </div>
+  <div id="challenge-box">
+    <label for="challenge-select">Challenge</label>
+    <select id="challenge-select"></select>
+    <p id="goal-line"></p>
+  </div>
+  <div id="stats-box">
+    <span id="stat-pieces">Pieces: 0</span>
+    <span id="stat-score">Score: 0</span>
+  </div>
+</header>
+<nav id="toolbar" aria-label="Build tools"></nav>
+<main id="stage">
+  <canvas id="game-canvas" width="1280" height="800"></canvas>
+  <div id="win-banner" class="hidden"></div>
+</main>
+<footer id="hint-bar">Grab — Drag any piece around · Space pauses · G grabs · B blasts · W blows wind</footer>
+<div id="controls">
+  <button id="btn-pause">⏸ Pause</button>
+  <button id="btn-gravity">⬆ Gravity: Down</button>
+  <button id="btn-reset">↺ Reset scene</button>
+  <button id="btn-clear">✕ Clear all</button>
+  <button id="btn-sound">🔊 Sound on</button>
+</div>
+<script type="module" src="src/gameMain.js"></script>
+</body>
+</html>
